@@ -1,0 +1,112 @@
+-- 1. CREACIÓN DE LA BASE DE DATOS
+CREATE DATABASE IF NOT EXISTS clinica_juridica;
+USE clinica_juridica;
+
+-- 2. TABLAS INDEPENDIENTES (No tienen llaves foráneas)
+-- -----------------------------------------------------
+
+-- Tabla de Personas (Clientes/Atendidos)
+CREATE TABLE IF NOT EXISTS personas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    run VARCHAR(20) NOT NULL UNIQUE,
+    nombres VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(100) NOT NULL,
+    correo VARCHAR(100),
+    telefono VARCHAR(20),
+    rol VARCHAR(50),
+    vulnerabilidad BOOLEAN DEFAULT FALSE,
+    fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de Usuarios (Staff de la clínica)
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL, 
+    rol ENUM('administrador', 'secretaria', 'directora', 'supervisor', 'estudiante', 'persona_atendida') NOT NULL,
+    fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. TABLAS DEPENDIENTES (Relacionadas con las anteriores)
+-- -----------------------------------------------------
+
+-- Tabla de Casos (Gestión interna)
+CREATE TABLE IF NOT EXISTS casos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    folio VARCHAR(50) UNIQUE,
+    motivo VARCHAR(255) NOT NULL,
+    descripcion TEXT,
+    fecha_ingreso DATETIME DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM('pendiente', 'admisible', 'no_admisible', 'cerrado') DEFAULT 'pendiente',
+    persona_id INT,
+    supervisor_id INT,
+    estudiante_id INT,
+    FOREIGN KEY (persona_id) REFERENCES personas(id) ON DELETE SET NULL,
+    FOREIGN KEY (supervisor_id) REFERENCES usuarios(id) ON DELETE SET NULL,
+    FOREIGN KEY (estudiante_id) REFERENCES usuarios(id) ON DELETE SET NULL
+);
+
+-- Tabla de Causas (Relación con Tribunales)
+CREATE TABLE IF NOT EXISTS causas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    rit VARCHAR(20) NOT NULL,
+    tribunal VARCHAR(100) NOT NULL,
+    materia VARCHAR(100),
+    caratula VARCHAR(150) NOT NULL,
+    persona_id INT, 
+    estado VARCHAR(50) DEFAULT 'Ingresada',
+    fecha_ingreso DATETIME DEFAULT CURRENT_TIMESTAMP,
+    supervisor_id INT NULL,
+    estudiante_id INT NULL,
+    motivo_rechazo TEXT NULL,
+    fecha_asignacion DATETIME NULL,
+
+    FOREIGN KEY (persona_id) REFERENCES personas(id) ON DELETE SET NULL,
+    FOREIGN KEY (supervisor_id) REFERENCES usuarios(id) ON DELETE SET NULL,
+    FOREIGN KEY (estudiante_id) REFERENCES usuarios(id) ON DELETE SET NULL
+);
+
+-- Tabla de Entrevistas (Agenda)
+CREATE TABLE IF NOT EXISTS entrevistas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha_hora DATETIME NOT NULL,
+    tipo ENUM('entrevista', 'audiencia', 'reunion') NOT NULL,
+    observaciones TEXT,
+    realizada BOOLEAN DEFAULT FALSE,
+    caso_id INT NOT NULL,
+    FOREIGN KEY (caso_id) REFERENCES casos(id) ON DELETE CASCADE
+);
+
+-- Tabla de Documentos
+CREATE TABLE IF NOT EXISTS documentos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_original VARCHAR(255) NOT NULL,
+    nombre_archivo VARCHAR(255) NOT NULL,
+    ruta VARCHAR(255) NOT NULL,
+    fecha_subida DATETIME DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM('pendiente', 'aprobado') DEFAULT 'pendiente',
+    caso_id INT NOT NULL,
+    subido_por INT,
+    FOREIGN KEY (caso_id) REFERENCES casos(id) ON DELETE CASCADE,
+    FOREIGN KEY (subido_por) REFERENCES usuarios(id) ON DELETE SET NULL
+);
+
+-- Tabla de Auditoría (Historial de cambios)
+CREATE TABLE IF NOT EXISTS auditoria (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT,
+    accion VARCHAR(50),
+    detalle TEXT,
+    fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+);
+
+-- 4. INSERCIÓN DE DATOS INICIALES
+-- -----------------------------------------------------
+INSERT INTO usuarios (nombre, email, password, rol) VALUES 
+('Ana Admin', 'admin@clinica.cl', '$2b$10$5M/s1t.d.6.7.8.9.0.1.2.3.4.5.6.7.8.9.0.1.2.3.4.5.6', 'administrador'),
+('Sara Secretaria', 'secretaria@clinica.cl', '$2b$10$5M/s1t.d.6.7.8.9.0.1.2.3.4.5.6.7.8.9.0.1.2.3.4.5.6', 'secretaria'),
+('Diana Directora', 'directora@clinica.cl', '$2b$10$5M/s1t.d.6.7.8.9.0.1.2.3.4.5.6.7.8.9.0.1.2.3.4.5.6', 'directora'),
+('Sergio Supervisor', 'supervisor@clinica.cl', '$2b$10$5M/s1t.d.6.7.8.9.0.1.2.3.4.5.6.7.8.9.0.1.2.3.4.5.6', 'supervisor'),
+('Esteban Estudiante', 'estudiante@clinica.cl', '$2b$10$5M/s1t.d.6.7.8.9.0.1.2.3.4.5.6.7.8.9.0.1.2.3.4.5.6', 'estudiante');
