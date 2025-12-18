@@ -1,124 +1,262 @@
-/* UBICACIÓN: src/App.css */
+/* UBICACIÓN: src/index.css */
 
-/* --- VARIABLES --- */
 :root {
-  --primary-color: #1a2b49;      /* Azul Marino Corporativo */
-  --secondary-color: #bfa16d;    /* Dorado */
-  --bg-color: #f4f7f6;           /* Fondo gris claro */
-  --sidebar-width: 260px;        /* Ancho fijo del sidebar */
+  --primary-color: #1a2b49;       /* Azul Institucional Oscuro */
+  --secondary-color: #bfa16d;     /* Dorado/Beige (para detalles) */
+  --accent-color: #2c3e50;        /* Gris Azulado */
+  --bg-light: #f8f9fa;            /* Fondo General */
+  --text-dark: #343a40;
+  --success: #27ae60;
+  --danger: #c0392b;
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
 }
 
-/* --- ESTRUCTURA GENERAL (LAYOUT) --- */
 body {
-  background-color: var(--bg-color);
-  font-family: 'Segoe UI', sans-serif;
-  overflow-x: hidden; /* Evita scroll horizontal */
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: var(--bg-light);
+  color: var(--text-dark);
   margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* Evita scroll horizontal */
 }
 
-/* Contenedor Principal Flex */
+/* =========================================
+   ANIMACIONES (TÚ PEDIDO PRINCIPAL)
+   ========================================= */
+
+/* Entrada suave para todas las secciones */
+.fade-in {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Efecto hover en tarjetas */
+.card {
+  border: none !important; /* Quita bordes feos por defecto */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background-color: #fff;
+  border-radius: 0.75rem !important; /* Bordes más redondos */
+}
+
+.card:hover {
+  transform: translateY(-5px); /* Se levanta */
+  box-shadow: var(--shadow-lg) !important;
+}
+
+/* Botones con micro-interacción */
+.btn {
+  transition: all 0.2s ease;
+  border-radius: 0.5rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px;
+}
+
+.btn:active {
+  transform: scale(0.96); /* Efecto de click */
+}
+
+/* =========================================
+   LAYOUT & SIDEBAR
+   ========================================= */
+
+/* Contenedor principal para que el Sidebar ocupe el 100% de alto */
 .app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Barra Lateral (Sidebar) */
+.sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, var(--primary-color) 0%, var(--accent-color) 100%);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  position: fixed; /* Fijo a la izquierda */
+  height: 100vh;
+  z-index: 100;
+  box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+}
+
+/* Contenido Principal (a la derecha del sidebar) */
+.main-content {
+  flex: 1;
+  margin-left: 260px; /* Mismo ancho que el sidebar */
+  padding: 2rem;
+  background-color: var(--bg-light);
+  min-height: 100vh;
+}
+
+/* Enlaces del menú */
+.sidebar-nav a {
+  display: block;
+  padding: 12px 20px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  transition: all 0.2s;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.sidebar-nav a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.sidebar-nav a.active {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: white;
+  border-left-color: var(--secondary-color); /* Línea dorada activa */
+  font-weight: bold;
+}
+
+/* Subtítulos del menú (ej: ADMINISTRACIÓN) */
+.admin-header {
+  color: var(--secondary-color);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+  opacity: 0.9;
+  font-weight: bold;
+}
+
+/* =========================================
+   LOGIN (ESTILOS ESPECÍFICOS)
+   ========================================= */
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+  padding: 1rem;
+}
+
+.login-card {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+  width: 100%;
+  max-width: 400px;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+/* =========================================
+   TABLAS Y BADGES
+   ========================================= */
+
+.table thead th {
+  background-color: #f1f3f5 !important;
+  color: var(--text-dark);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.table-hover tbody tr:hover {
+  background-color: #f8f9fa;
+  transform: scale(1.002); /* Sutil efecto lupa */
+  transition: transform 0.1s;
+}
+
+.badge {
+  padding: 0.5em 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border-radius: 20px; /* Badges redondeados */
+}
+
+/* Colores personalizados para textos */
+.text-primary { color: var(--primary-color) !important; }
+
+/* Botones personalizados */
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+.btn-primary:hover {
+  background-color: #132038; /* Un poco más oscuro */
+  border-color: #132038;
+}
+
+.btn-outline-primary {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+.btn-outline-primary:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+app-container {
   display: flex;
   min-height: 100vh;
   width: 100%;
 }
 
-/* --- SIDEBAR (Barra Lateral) --- */
+/* El envoltorio de la barra lateral */
 .sidebar-wrapper {
-  width: var(--sidebar-width);
-  background: linear-gradient(180deg, var(--primary-color) 0%, #0f1a2e 100%);
-  color: white;
-  position: fixed; /* Fijo en la pantalla */
+  width: 260px;
+  height: 100vh;
+  position: fixed; /* Fijo a la izquierda */
   top: 0;
   left: 0;
-  height: 100vh;
   z-index: 1000;
-  overflow-y: auto; /* Scroll si el menú es muy largo */
+  /* Estilos del fondo (si no están dentro del componente Sidebar) */
+  background: linear-gradient(180deg, var(--primary-color) 0%, var(--accent-color) 100%);
   box-shadow: 4px 0 10px rgba(0,0,0,0.1);
-  transition: all 0.3s ease;
+  overflow-y: auto; /* Scroll si el menú es muy largo */
 }
 
-/* --- CONTENIDO PRINCIPAL --- */
+/* El envoltorio del contenido principal */
 .content-wrapper {
-  /* Empujamos el contenido a la derecha lo mismo que mide el sidebar */
-  margin-left: var(--sidebar-width);
-  width: calc(100% - var(--sidebar-width));
+  flex: 1;
+  margin-left: 260px; /* IMPORTANTE: Mismo ancho que el sidebar para que no quede abajo */
   padding: 2rem;
+  background-color: var(--bg-light);
+  min-height: 100vh;
   transition: all 0.3s ease;
+  width: calc(100% - 260px); /* Asegura que no se desborde */
 }
 
-/* --- MENÚ DE NAVEGACIÓN --- */
-.sidebar-nav a {
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-  color: rgba(255, 255, 255, 0.75);
-  text-decoration: none;
-  border-left: 4px solid transparent;
-  transition: 0.2s;
-  cursor: pointer;
-}
-
-.sidebar-nav a:hover {
-  background: rgba(255,255,255,0.05);
-  color: white;
-  padding-left: 25px;
-}
-
-.sidebar-nav a.active {
-  background: rgba(255,255,255,0.1);
-  color: white;
-  border-left-color: var(--secondary-color);
-  font-weight: 600;
-}
-
-/* --- COLORES PERSONALIZADOS PEDIDOS --- */
-.admin-header {
-  color: #fff; /* Blanco brillante para que se vea */
-  font-weight: 800;
-  letter-spacing: 1px;
-  border-bottom: 1px solid rgba(255,255,255,0.2);
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
-  padding-bottom: 5px;
-}
-
-/* Clase específica para el link de usuarios amarillo */
-.link-usuarios {
-  color: #ffc107 !important; /* Amarillo Bootstrap */
-  font-weight: bold;
-}
-.link-usuarios:hover {
-  color: #ffe69c !important;
-}
-
-/* --- RESPONSIVE (CELULARES) --- */
+/* Ajuste responsive: En pantallas pequeñas, el sidebar desaparece o cambia */
 @media (max-width: 768px) {
-  .app-container {
-    flex-direction: column;
-  }
-
   .sidebar-wrapper {
-    position: relative; /* Deja de ser fijo */
-    width: 100%;
-    height: auto;
-    min-height: auto;
-    padding-bottom: 20px;
+    width: 0;
+    overflow: hidden;
   }
-
   .content-wrapper {
-    margin-left: 0; /* Quitamos el margen */
+    margin-left: 0;
     width: 100%;
-    padding: 1rem;
   }
 }
 
-/* --- ESTILOS DE TARJETAS Y BOTONES --- */
-.card { border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-radius: 8px; }
-.card-header { background-color: white; border-bottom: 1px solid #eee; color: var(--primary-color); font-weight: 700; }
-.btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); }
-.btn-primary:hover { background-color: #121f33; }
+/* Estilos para el Header que mostraste */
+.content-wrapper h3 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
 
-/* Login styles */
-.login-container { background: var(--primary-color); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-.login-card { background: white; padding: 2rem; border-radius: 10px; width: 100%; max-width: 400px; }
+/* Badges del header */
+.badge {
+  vertical-align: middle;
+  font-size: 0.7em;
+  padding: 0.5em 0.7em;
+  border-radius: 4px;
+}

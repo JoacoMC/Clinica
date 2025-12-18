@@ -160,6 +160,8 @@ app.post('/api/change-password', async (req, res) => {
     }
 });
 
+
+
 // --- 3. GESTIÓN DE PERSONAS (CON USUARIO AUTOMÁTICO) ---
 app.get('/api/personas', async (req, res) => {
     try {
@@ -201,6 +203,7 @@ app.post('/api/personas', async (req, res) => {
 // --- 4. CAUSAS (TRIBUNALES) ---
 app.get('/api/causas', async (req, res) => {
     try {
+        // Asegúrate de que las columnas 'nombres' y 'apellidos' existan en la tabla 'personas'
         const sql = `
             SELECT c.*, p.nombres as p_nombres, p.apellidos as p_apellidos 
             FROM causas c 
@@ -208,6 +211,18 @@ app.get('/api/causas', async (req, res) => {
             ORDER BY c.fecha_ingreso DESC`;
         const [results] = await db.query(sql);
         res.json(results);
+    } catch (err) {
+        // ESTO MOSTRARÁ EL ERROR REAL EN TU TERMINAL (Ej: "Table 'causas' doesn't exist")
+        console.error("❌ Error en GET /api/causas:", err.message); 
+        res.status(500).send("Error interno al obtener causas: " + err.message);
+    }
+});
+
+// NUEVA RUTA: Eliminar causas (Solicitado)
+app.delete('/api/causas/:id', async (req, res) => {
+    try {
+        await db.query('DELETE FROM causas WHERE id = ?', [req.params.id]);
+        res.send('Causa eliminada correctamente');
     } catch (err) {
         res.status(500).send(err.message);
     }
@@ -479,6 +494,26 @@ app.post('/api/usuarios', async (req, res) => {
         await db.query('INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, ?)', [nombre, email, hash, rol]);
         res.send('Ok');
     } catch (e) { res.status(500).send(e.message); }
+});
+
+app.put('/api/usuarios/:id', async (req, res) => {
+    try {
+        const { nombre, email, rol, password } = req.body;
+        const id = req.params.id;
+
+        // Si envían contraseña, la actualizamos encriptada. Si no, mantenemos la anterior.
+        if (password && password.trim() !== '') {
+            const hash = await bcrypt.hash(password, 10);
+            await db.query('UPDATE usuarios SET nombre=?, email=?, rol=?, password=? WHERE id=?', 
+                [nombre, email, rol, hash, id]);
+        } else {
+            await db.query('UPDATE usuarios SET nombre=?, email=?, rol=? WHERE id=?', 
+                [nombre, email, rol, id]);
+        }
+        res.send('Usuario actualizado');
+    } catch (e) {
+        res.status(500).send(e.message);
+    }
 });
 
 app.delete('/api/usuarios/:id', async (req, res) => {

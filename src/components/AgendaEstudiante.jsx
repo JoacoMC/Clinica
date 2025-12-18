@@ -69,7 +69,7 @@ const AgendaEstudiante = ({ userId, userRole }) => {
     };
 
     return (
-        <div className="content-section">
+        <div className="content-section fade-in">
             <h2 className="mb-4 text-primary">Gestión de Agenda y Casos</h2>
             
             <div className="row">

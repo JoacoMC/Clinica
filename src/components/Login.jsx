@@ -36,6 +36,12 @@ const Login = ({ onLogin }) => {
         return regex.test(tel.replace(/\s/g, ''));
     };
 
+    const validarPassword = (pass) => {
+        // Mínimo 8 caracteres, una mayúscula, un número y un símbolo
+        const regex = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+={}\[\]:;<>?./\\|,-]).{8,}$/;
+        return regex.test(pass);
+    };
+
     // --- Handlers ---
 
     const handleLoginSubmit = async (e) => {
@@ -75,8 +81,15 @@ const Login = ({ onLogin }) => {
         if (newPass !== confirmPass) {
             return Swal.fire('Atención', 'Las contraseñas no coinciden', 'warning');
         }
-        if (newPass.length < 6) {
-            return Swal.fire('Seguridad', 'La contraseña debe tener al menos 6 caracteres', 'info');
+        
+        // Nueva validación de complejidad
+        const passRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+={}\[\]:;<>?./\\|,-]).{8,}$/;
+        if (!passRegex.test(newPass)) {
+            return Swal.fire({
+                title: 'Contraseña Débil',
+                html: 'La clave debe tener al menos 8 caracteres, incluir una <b>mayúscula</b>, un <b>número</b> y un <b>símbolo</b>.',
+                icon: 'info'
+            });
         }
 
         try {
@@ -89,8 +102,8 @@ const Login = ({ onLogin }) => {
             if (res.ok) {
                 Swal.fire({
                     icon: 'success',
-                    title: '¡Éxito!',
-                    text: 'Contraseña actualizada correctamente.',
+                    title: '¡Seguridad Actualizada!',
+                    text: 'Su contraseña cumple con los nuevos estándares.',
                     timer: 2000,
                     showConfirmButton: false
                 });
@@ -145,7 +158,7 @@ const Login = ({ onLogin }) => {
                         </div>
                         <div className="mb-3">
                             <label className="form-label text-muted small fw-bold">NUEVA CONTRASEÑA</label>
-                            <input type="password" placeholder="Mínimo 6 caracteres" className="form-control" required value={newPass} onChange={(e) => setNewPass(e.target.value)} />
+                            <input type="password" placeholder="Mínimo 8 caracteres, Mayúscula, Número y Símbolo" className="form-control" required value={newPass} onChange={(e) => setNewPass(e.target.value)} />
                         </div>
                         <div className="mb-4">
                             <label className="form-label text-muted small fw-bold">CONFIRMAR CONTRASEÑA</label>

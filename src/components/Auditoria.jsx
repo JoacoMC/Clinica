@@ -5,7 +5,7 @@ const Auditoria = () => {
     useEffect(() => { fetch('http://localhost:3000/api/auditoria').then(r=>r.json()).then(setLogs); }, []);
 
     return (
-        <div className="content-section">
+        <div className="content-section fade-in">
             <h2 className="mb-4">Registro de Auditoría</h2>
             <div className="card shadow-sm"><div className="card-body"><table className="table table-hover table-sm">
                 <thead className="table-dark"><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Detalle</th></tr></thead>

@@ -107,7 +107,7 @@ const Personas = ({ userRole }) => {
   };
 
   return (
-    <div className="content-section">
+    <div className="content-section fade-in">
       <h2 className="mb-4 text-primary fw-bold">Gestión de Personas</h2>
       
       {canEdit ? (
@@ -147,7 +147,7 @@ const Personas = ({ userRole }) => {
                     <input 
                       name="telefono" 
                       className="form-control" 
-                      placeholder="9XXXXXXXX"
+                      placeholder="9..."
                       inputMode="numeric"
                       value={formData.telefono} 
                       onChange={handleChange}
